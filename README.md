@@ -1,494 +1,115 @@
-# IntelliHire - AI-Powered Proctored Testing Platform
+# IntelliHire
 
-<div align="center">
+A role-based online assessment and proctored examination web application built with React, TypeScript, Tailwind CSS, and Supabase.
 
-![IntelliHire](https://img.shields.io/badge/IntelliHire-AI%20Proctored%20Testing-blue?style=for-the-badge)
 ![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.5.3-3178C6?logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6.3.5-646CFF?logo=vite&logoColor=white)
+![Tailwind%20CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4.1-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-2.50.0-3ECF8E?logo=supabase&logoColor=white)
 
-**A comprehensive online examination platform with AI-powered proctoring capabilities for secure and fair assessments.**
+## Features
 
-[Features](#-features) • [Tech Stack](#-tech-stack) • [Installation](#-installation) • [Configuration](#-configuration) • [Usage](#-usage) • [Project Structure](#-project-structure)
+- **Role-Based Dashboards & Routing**: Dedicated views and route guards for **Admin**, **Recruiter**, and **Student** personas (`src/App.tsx`, `src/components/Layout/Sidebar.tsx`), backed by a demo role-selector login persisted in `localStorage` (`src/context/AuthContext.tsx`).
+- **Multi-Step Test Builder & Catalog**: Recruiters can author assessments through a three-step workflow covering test metadata, MCQ question creation (difficulty, topic, marks), and proctoring/scoring configuration (`src/components/Test/CreateTest.tsx`) and view a read-only list of tests and their questions (`src/components/Test/MyTests.tsx`). Admins can search, edit, toggle active status, and delete tests stored in Supabase (`src/components/Test/AllTests.tsx`, `src/components/Test/EditTestModal.tsx`).
+- **Timed Exam Interface & Browser Monitoring**: Candidates take timed assessments (`src/components/Exam/ExamInterface.tsx`) featuring a countdown timer with auto-submit, question navigator, flag-for-review markers, MCQ and subjective answer inputs, live webcam/microphone stream via the browser MediaDevices API, real `visibilitychange` tab-switch tracking, and a simulated proctoring monitor for demonstration events.
+- **Student & Candidate Management**: Admins can register students individually (`src/components/Students/AddStudentModal.tsx`), bulk import records from CSV, filter by course, search by name/email/enrollment number, and export `students.csv` (`src/components/Students/StudentManagement.tsx`). Recruiters get a read-only candidate directory (`src/components/Students/Candidates.tsx`).
+- **Results, Analytics & Report Exports**: Automatic MCQ grading, detailed question-by-question answer review (`src/components/Exam/ExamResults.tsx`), searchable and sortable results cards (`src/components/Results/Results.tsx`), interactive Recharts charts for candidate growth and violation trends (`src/components/Analytics.tsx`), and downloadable `.txt` summary reports.
+- **Database Seeding Utility**: Included `seed.js` CLI script (`npm run seed`) to populate Supabase tables with sample organizations, profiles, students, questions, tests, exam sessions, responses, results, and proctoring events.
 
-</div>
+## Tech Stack
 
----
+- **Frontend**: React 18.3, TypeScript 5.5, React Router DOM 6.26
+- **Styling & UI**: Tailwind CSS 3.4, PostCSS, Autoprefixer, Lucide React
+- **Charts**: Recharts 2.15
+- **Backend / Database**: Supabase (`@supabase/supabase-js` 2.50)
+- **Build & Tooling**: Vite 6.3, ESLint 9, TypeScript ESLint, dotenv
 
-## 📋 Table of Contents
+## Architecture
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Prerequisites](#-prerequisites)
-- [Installation](#-installation)
-- [Configuration](#-configuration)
-- [Usage](#-usage)
-- [Project Structure](#-project-structure)
-- [User Roles](#-user-roles)
-- [API & Database](#-api--database)
-- [Scripts](#-scripts)
-- [Contributing](#-contributing)
-- [License](#-license)
-
----
-
-## 🎯 Overview
-
-IntelliHire is a modern, full-stack web application designed to facilitate online examinations with advanced AI-powered proctoring. The platform supports three distinct user roles (Admin, Recruiter, and Student) and provides a comprehensive solution for creating, managing, and taking secure online tests.
-
-### Key Highlights
-
-- **AI-Powered Proctoring**: Real-time monitoring with face detection, tab-switch detection, voice detection, and suspicious activity tracking
-- **Multi-Role System**: Separate dashboards and functionalities for Admins, Recruiters, and Students
-- **Comprehensive Analytics**: Detailed insights and reports for performance tracking
-- **Modern UI/UX**: Beautiful, responsive interface built with Tailwind CSS
-- **Secure & Scalable**: Built on Supabase for reliable backend infrastructure
-
----
-
-## ✨ Features
-
-### 🔐 Authentication & Authorization
-- Role-based access control (Admin, Recruiter, Student)
-- Secure login system with Supabase authentication
-- Protected routes based on user roles
-
-### 📝 Test Management
-
-#### For Recruiters:
-- Create custom tests with multiple question types (MCQ, Subjective, Coding)
-- Configure test settings (duration, negative marking, proctoring level)
-- Manage test availability and activation
-- View and edit existing tests
-- Track candidate performance
-
-#### For Admins:
-- View all tests across the platform
-- Monitor test statistics and analytics
-- Manage platform-wide settings
-
-### 👨‍🎓 Student Features
-- Browse available tests
-- Take proctored examinations
-- View personal results and performance
-- Track exam history
-
-### 🤖 AI Proctoring System
-- **Face Detection**: Monitors student presence during exam
-- **Multiple Face Detection**: Detects if multiple people are present
-- **Tab Switch Detection**: Tracks browser tab switching
-- **Voice Detection**: Monitors audio input for suspicious activity
-- **Suspicious Movement Detection**: AI-powered movement analysis
-- **Violation Tracking**: Real-time logging of all proctoring violations
-- **Cheating Probability Score**: AI-calculated risk assessment
-
-### 📊 Analytics & Reporting
-- Comprehensive dashboard with key metrics
-- Visual charts and graphs (using Recharts)
-- Export capabilities (PDF, Excel)
-- Performance tracking and trends
-- Violation reports and statistics
-
-### 👥 Student Management
-- Add and manage student profiles
-- Enrollment number tracking
-- Course and branch information
-- Profile photo and resume management
-- Bulk student operations
-
-### 🎯 Candidate Management
-- View all candidates who took tests
-- Filter and search candidates
-- Detailed candidate profiles
-- Performance comparison
-
----
-
-## 🛠 Tech Stack
-
-### Frontend
-- **React 18.3.1** - UI library
-- **TypeScript 5.5.3** - Type safety
-- **Vite 6.3.5** - Build tool and dev server
-- **React Router DOM 6.26.0** - Client-side routing
-- **Tailwind CSS 3.4.1** - Utility-first CSS framework
-- **Lucide React 0.344.0** - Icon library
-
-### Backend & Database
-- **Supabase** - Backend-as-a-Service
-  - PostgreSQL database
-  - Authentication
-  - Real-time subscriptions
-  - Row Level Security (RLS)
-
-### Additional Libraries
-- **Recharts 2.15.4** - Data visualization
-- **jsPDF 3.0.1** - PDF generation
-- **xlsx 0.18.5** - Excel file handling
-- **dotenv 16.4.5** - Environment variable management
-
-### Development Tools
-- **ESLint 9.9.1** - Code linting
-- **TypeScript ESLint** - TypeScript-specific linting
-- **PostCSS** - CSS processing
-- **Autoprefixer** - CSS vendor prefixing
-
----
-
-## 📦 Prerequisites
-
-Before you begin, ensure you have the following installed:
-
-- **Node.js** (v18 or higher recommended)
-- **npm** (v9 or higher) or **yarn**
-- **Git**
-- **Supabase Account** (for backend services)
-
----
-
-## 🚀 Installation
-
-### 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-cd "Final Project of Sem 7/project"
+```mermaid
+flowchart LR
+  User[Browser User] --> Router[React Router and AuthContext]
+  Router --> Dashboards[Role Dashboards and Views]
+  Router --> Exam[ExamInterface]
+  Exam --> BrowserAPIs[MediaDevices and Visibility API]
+  Dashboards --> AppCtx[AppContext State]
+  Exam --> AppCtx
+  AppCtx --> SupaClient[Supabase JS Client]
+  SupaClient --> SupabaseDB[(Supabase PostgreSQL)]
+  SeedScript[seed.js CLI] --> SupabaseDB
 ```
 
-### 2. Install Dependencies
+## Project Structure
+
+```text
+IntelliHire/
+├── .bolt/                    # Bolt template configuration
+├── .vscode/                  # Editor extension recommendations
+├── src/
+│   ├── components/
+│   │   ├── Auth/             # LoginForm with role selection
+│   │   ├── Dashboard/        # AdminDashboard, RecruiterDashboard, StudentDashboard
+│   │   ├── Exam/             # ExamInterface and ExamResults
+│   │   ├── Layout/           # Navbar and responsive Sidebar
+│   │   ├── Results/          # Searchable exam results & TXT report export
+│   │   ├── Students/         # StudentManagement, AddStudentModal, Candidates
+│   │   ├── Test/             # CreateTest, AllTests, MyTests, AvailableTests, MyResults, EditTestModal
+│   │   ├── Analytics.tsx     # Recharts analytics dashboard
+│   │   └── Settings.tsx      # Account form and local notification/theme preferences
+│   ├── context/
+│   │   ├── AppContext.tsx    # Supabase data fetching & mutations
+│   │   └── AuthContext.tsx   # Demo localStorage authentication state
+│   ├── types/
+│   │   └── index.ts          # TypeScript interfaces
+│   ├── App.tsx               # Application shell & role-based routes
+│   ├── main.tsx              # Entry point
+│   └── supabaseClient.ts     # Supabase client initialization
+├── index.html                # HTML entry template
+├── package.json              # Dependencies and npm scripts
+├── seed.js                   # Supabase sample data seeder
+├── tailwind.config.js        # Tailwind CSS configuration
+├── tsconfig.json             # TypeScript configuration
+└── vite.config.ts            # Vite bundler configuration
+```
+
+## Run Locally
+
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Set Up Supabase
+### 2. Configure environment variables
 
-1. Create a new project at [supabase.com](https://supabase.com)
-2. Note down your project URL and anon key
-3. (Optional) Get your service role key for database seeding
-
-### 4. Configure Environment Variables
-
-Create a `.env` file in the `project` directory:
+Create a `.env` file in the repository root with your Supabase project credentials:
 
 ```env
-# Required: Supabase Configuration
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# Optional: For database seeding
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+VITE_SUPABASE_URL=https://your-project-id.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key-here
+# Optional: used by seed.js to bypass Row Level Security when seeding
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 ```
 
-**⚠️ Important**: The following environment variables are **REQUIRED** for the application to work:
+Ensure your Supabase database contains the tables used by the application (`students`, `tests`, `results`) and, if using `seed.js`, `organizations`, `profiles`, `questions`, `exam_sessions`, `exam_responses`, and `proctoring_events`.
 
-- **`VITE_SUPABASE_URL`**: Your Supabase project URL
-  - Find it in your Supabase project settings under "API" → "Project URL"
-  - Format: `https://xxxxxxxxxxxxx.supabase.co`
-
-- **`VITE_SUPABASE_ANON_KEY`**: Your Supabase anonymous/public key
-  - Find it in your Supabase project settings under "API" → "Project API keys" → "anon public"
-  - This key is safe to expose in client-side code
-
-**How to get your Supabase credentials:**
-1. Go to [supabase.com](https://supabase.com) and sign in
-2. Select your project (or create a new one)
-3. Navigate to **Settings** → **API**
-4. Copy the **Project URL** and **anon public** key
-5. Paste them into your `.env` file
-
-### 5. Set Up Database Schema
-
-You'll need to create the following tables in your Supabase database:
-
-- `users` - User authentication and profiles
-- `students` - Student information
-- `tests` - Test/Exam definitions
-- `questions` - Question bank
-- `exam_sessions` - Active exam sessions
-- `exam_results` - Completed exam results
-- `proctoring_violations` - Proctoring violation logs
-- `organizations` - Company/Institution data
-
-Refer to your database schema documentation or use the seed script structure as a reference.
-
-### 6. Seed Database (Optional)
-
-To populate the database with sample data:
+### 3. Seed sample data (optional)
 
 ```bash
 npm run seed
 ```
 
-**Note**: Ensure you have set `SUPABASE_SERVICE_ROLE_KEY` in your `.env` file for the seed script to work properly.
-
----
-
-## ⚙️ Configuration
-
-### Environment Variables
-
-The application requires the following environment variables to be set in a `.env` file:
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VITE_SUPABASE_URL` | ✅ **Yes** | Your Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | ✅ **Yes** | Your Supabase anonymous/public API key |
-| `SUPABASE_SERVICE_ROLE_KEY` | ❌ No | Service role key (only needed for database seeding) |
-
-**Example `.env` file:**
-```env
-VITE_SUPABASE_URL=https://xxxxxxxxxxxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...  # Optional
-```
-
-**Note**: Make sure your `.env` file is in the `project` directory (same level as `package.json`). Never commit your `.env` file to version control!
-
-### Vite Configuration
-
-The project uses Vite with React plugin. Configuration can be found in `vite.config.ts`.
-
-### Tailwind CSS
-
-Tailwind is configured in `tailwind.config.js`. Customize colors, spacing, and other design tokens here.
-
-### ESLint
-
-ESLint configuration is in `eslint.config.js`. It includes React hooks and TypeScript rules.
-
----
-
-## 💻 Usage
-
-### Development Mode
-
-Start the development server:
+### 4. Start the development server
 
 ```bash
 npm run dev
 ```
 
-The application will be available at `http://localhost:5173` (or the port shown in terminal).
-
-### Build for Production
-
-Create an optimized production build:
+### 5. Other available scripts
 
 ```bash
-npm run build
+npm run build     # Build the production bundle into dist/
+npm run preview   # Preview the production build locally
+npm run lint      # Run ESLint across the repository
 ```
-
-The built files will be in the `dist` directory.
-
-### Preview Production Build
-
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-### Linting
-
-Check code quality:
-
-```bash
-npm run lint
-```
-
----
-
-## 📁 Project Structure
-
-```
-project/
-├── src/
-│   ├── components/          # React components
-│   │   ├── Analytics.tsx    # Analytics dashboard
-│   │   ├── Auth/            # Authentication components
-│   │   │   └── LoginForm.tsx
-│   │   ├── Dashboard/       # Role-specific dashboards
-│   │   │   ├── AdminDashboard.tsx
-│   │   │   ├── RecruiterDashboard.tsx
-│   │   │   └── StudentDashboard.tsx
-│   │   ├── Exam/            # Exam interface components
-│   │   │   ├── ExamInterface.tsx
-│   │   │   └── ExamResults.tsx
-│   │   ├── Layout/          # Layout components
-│   │   │   ├── Navbar.tsx
-│   │   │   └── Sidebar.tsx
-│   │   ├── Results/         # Results components
-│   │   │   └── Results.tsx
-│   │   ├── Settings.tsx     # Settings page
-│   │   ├── Students/        # Student management
-│   │   │   ├── AddStudentModal.tsx
-│   │   │   ├── Candidates.tsx
-│   │   │   └── StudentManagement.tsx
-│   │   └── Test/           # Test management
-│   │       ├── AllTests.tsx
-│   │       ├── AvailableTests.tsx
-│   │       ├── CreateTest.tsx
-│   │       ├── EditTestModal.tsx
-│   │       ├── MyResults.tsx
-│   │       └── MyTests.tsx
-│   ├── context/             # React Context providers
-│   │   ├── AppContext.tsx   # Global app state
-│   │   └── AuthContext.tsx  # Authentication state
-│   ├── types/               # TypeScript type definitions
-│   │   └── index.ts
-│   ├── App.tsx              # Main app component with routing
-│   ├── main.tsx             # Application entry point
-│   ├── index.css            # Global styles
-│   ├── supabaseClient.ts    # Supabase client configuration
-│   └── vite-env.d.ts        # Vite type definitions
-├── public/                  # Static assets
-├── index.html               # HTML template
-├── package.json             # Dependencies and scripts
-├── tsconfig.json            # TypeScript configuration
-├── vite.config.ts           # Vite configuration
-├── tailwind.config.js       # Tailwind CSS configuration
-├── postcss.config.js        # PostCSS configuration
-├── eslint.config.js         # ESLint configuration
-└── seed.js                  # Database seeding script
-```
-
----
-
-## 👥 User Roles
-
-### 🔴 Admin
-- **Dashboard**: Platform-wide statistics and overview
-- **Student Management**: Add, edit, and manage all students
-- **Test Management**: View all tests across the platform
-- **Analytics**: Comprehensive platform analytics
-- **Settings**: System-wide configuration
-
-### 🟡 Recruiter
-- **Dashboard**: Personal dashboard with test statistics
-- **Create Test**: Build custom tests with various question types
-- **My Tests**: Manage created tests
-- **Candidates**: View and manage candidates who took tests
-- **Results**: Detailed results and performance analysis
-
-### 🟢 Student
-- **Dashboard**: Personal dashboard with available tests
-- **Available Tests**: Browse and select tests to take
-- **Take Exam**: Proctored exam interface
-- **My Results**: View personal exam results and history
-
----
-
-## 🔌 API & Database
-
-### Supabase Integration
-
-The application uses Supabase for:
-- **Authentication**: User login and session management
-- **Database**: PostgreSQL database with Row Level Security
-- **Real-time**: Real-time updates for exam sessions
-- **Storage**: File storage for resumes and profile photos
-
-### Database Tables
-
-Key tables include:
-- `users` - User accounts and authentication
-- `students` - Student profiles and information
-- `tests` - Test definitions and configurations
-- `questions` - Question bank
-- `exam_sessions` - Active examination sessions
-- `exam_results` - Completed exam results
-- `proctoring_violations` - Proctoring event logs
-
----
-
-## 📜 Scripts
-
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm run lint` | Run ESLint |
-| `npm run seed` | Seed database with sample data |
-
----
-
-## 🎨 Features in Detail
-
-### Proctoring System
-
-The AI proctoring system monitors:
-- **Face Detection**: Ensures student is present and focused
-- **Tab Switching**: Detects when students switch browser tabs
-- **Voice Detection**: Monitors for unauthorized audio
-- **Multiple Faces**: Detects presence of multiple people
-- **Movement Analysis**: Tracks suspicious movements
-
-All violations are logged with timestamps, severity levels, and descriptions.
-
-### Question Types
-
-- **MCQ (Multiple Choice Questions)**: Single or multiple correct answers
-- **Subjective Questions**: Text-based answers
-- **Coding Questions**: Programming challenges
-
-### Test Configuration
-
-Tests can be configured with:
-- Custom duration
-- Question shuffling
-- Negative marking
-- Proctoring level (strict, moderate, off)
-- Tab switch restrictions
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
----
-
-## 📝 License
-
-This project is part of a Semester 7 Final Project. All rights reserved.
-
----
-
-## 👨‍💻 Author
-
-**Semester 7 Final Project**
-
----
-
-## 🙏 Acknowledgments
-
-- Supabase for backend infrastructure
-- React team for the amazing framework
-- All open-source contributors whose libraries made this project possible
-
----
-
-## 📞 Support
-
-For issues, questions, or contributions, please open an issue in the repository.
-
----
-
-<div align="center">
-
-**Built with ❤️ using React, TypeScript, and Supabase**
-
-⭐ Star this repo if you find it helpful!
-
-</div>
-
